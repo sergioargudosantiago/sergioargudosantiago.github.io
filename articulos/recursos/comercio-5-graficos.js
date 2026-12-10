@@ -89,7 +89,8 @@
 
     function g5(d, paleta, flujo) {
         // Los diez sectores, en el orden de apilado de la paleta
-        const filas = paleta.paises.filter(p => p.id !== 'resto').map(p => {
+        // Solo los socios con datos: la paleta común lleva también países de otros artículos
+        const filas = paleta.paises.filter(p => p.id !== 'resto' && d.adn.some(r => r.pais === p.id)).map(p => {
             const del = d.adn.filter(r => r.pais === p.id);
             const partes = paleta.sectores.map(s => ({ nombre: s.nombre, color: `--p-sectores-${s.id}`,
                 valor: del.filter(r => r.sector === s.id).reduce((t, r) => t + r[flujo], 0) }));
