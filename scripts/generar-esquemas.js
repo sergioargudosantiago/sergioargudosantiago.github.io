@@ -332,18 +332,36 @@ function recortar(texto, max) {
     return texto.slice(0, max).replace(/\s+\S*$/, '').replace(/[,:;.]$/, '') + '…';
 }
 
-function pagina({ ejercicio, numero, enunciado, cuerpo, indice, actualizado }) {
-    const nn = dosCifras(numero);
+// Lo que va dentro de <main class="hoja">: cabecera, índice de apartados y cuerpo.
+// Sin la barra ni el pie de pantalla, para que el libro (esquemas-libro.js) la reutilice.
+function hojaTema({ ejercicio, numero, enunciado, cuerpo, indice, actualizado }) {
     const fecha = actualizado
         ? ` · Actualizado el <time datetime="${actualizado}">${fechaEnLetra(actualizado)}</time>` : '';
     const titulo = sinPuntoFinal(enunciado.titulo);
     const claseTitulo = titulo.length > 95 ? ' class="muy-largo"' : titulo.length > 55 ? ' class="largo"' : '';
     const resto = enunciado.resto ? `\n      <p class="enunciado">${escapeHTML(enunciado.resto)}</p>` : '';
+    const indiceHtml = indice.map(a =>
+        `<li><a href="#${a.id}"><b>${dosCifras(a.num)}</b>${escapeHTML(a.texto.replace(/\*\*/g, ''))}</a></li>`).join('');
+    return `  <div class="cab">
+    <div class="cab-txt">
+      <div class="marca-hoja">SERGIO ARGUDO · ESQUEMAS SOIVRE</div>
+      <h1${claseTitulo}>${escapeHTML(titulo)}</h1>${resto}
+      <div class="sub-cab">Ejercicio ${ejercicio} · Esquema del tema ${numero}${fecha}</div>
+    </div>
+    <div class="sello" aria-label="Ejercicio ${ejercicio}, tema ${numero}"><span>EJ. ${ejercicio} · TEMA</span><b>${numero}</b></div>
+  </div>
+  <nav aria-label="Apartados del esquema"><ol class="indice" style="--cols: ${indice.length <= 6 ? indice.length : Math.ceil(indice.length / 2)}">${indiceHtml}</ol></nav>
+  <div class="esq">
+${cuerpo}  </div>
+`;
+}
+
+function pagina({ ejercicio, numero, enunciado, cuerpo, indice, actualizado }) {
+    const nn = dosCifras(numero);
+    const titulo = sinPuntoFinal(enunciado.titulo);
     const tituloTema = `Tema ${numero}. ${titulo}`;
     const pdf = `tema-${nn}.pdf`;
     const descarga = `Esquema tema ${numero} (ejercicio ${ejercicio}).pdf`;
-    const indiceHtml = indice.map(a =>
-        `<li><a href="#${a.id}"><b>${dosCifras(a.num)}</b>${escapeHTML(a.texto.replace(/\*\*/g, ''))}</a></li>`).join('');
     // Lo que ve Google. En la página manda el enunciado del BOE; el <title> es
     // corto para que el buscador no lo recorte, y «temario» va en la descripción.
     const url = `${SITIO}/public/temas/ejercicio-${ejercicio}/tema-${nn}.html`;
@@ -406,18 +424,7 @@ function pagina({ ejercicio, numero, enunciado, cuerpo, indice, actualizado }) {
   </div>
 </header>
 <main class="hoja">
-  <div class="cab">
-    <div class="cab-txt">
-      <div class="marca-hoja">SERGIO ARGUDO · ESQUEMAS SOIVRE</div>
-      <h1${claseTitulo}>${escapeHTML(titulo)}</h1>${resto}
-      <div class="sub-cab">Ejercicio ${ejercicio} · Esquema del tema ${numero}${fecha}</div>
-    </div>
-    <div class="sello" aria-label="Ejercicio ${ejercicio}, tema ${numero}"><span>EJ. ${ejercicio} · TEMA</span><b>${numero}</b></div>
-  </div>
-  <nav aria-label="Apartados del esquema"><ol class="indice" style="--cols: ${indice.length <= 6 ? indice.length : Math.ceil(indice.length / 2)}">${indiceHtml}</ol></nav>
-  <div class="esq">
-${cuerpo}  </div>
-  <footer class="pie"><span>Esquema propio a partir del tema desarrollado</span><span class="url">sergioargudo.es</span></footer>
+${hojaTema({ ejercicio, numero, enunciado, cuerpo, indice, actualizado })}  <footer class="pie"><span>Esquema propio a partir del tema desarrollado</span><span class="url">sergioargudo.es</span></footer>
 </main>
 </body>
 </html>
@@ -527,4 +534,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { analizar, htmlCuerpo };
+module.exports = { analizar, htmlCuerpo, ESTILOS, leerPrograma, fechaEnLetra, dosCifras, cadenaCSS, recortar, hojaTema };
