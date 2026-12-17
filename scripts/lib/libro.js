@@ -71,13 +71,14 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 const fechaEnLetra = (iso) => { const [a, m, d] = iso.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
 
 function bloqueDescargas(libros, sp) {
-    const tarjetas = ORDEN.filter(([clave]) => libros[clave]).map(([clave, nombre]) => {
+    // Alternan verde y blanca, como la fila de ejercicios de la misma página.
+    const tarjetas = ORDEN.filter(([clave]) => libros[clave]).map(([clave, nombre], i) => {
         const { fichero, temas, paginas, bytes, actualizado } = libros[clave];
         const ruta = `public/temas/libro/${fichero}`;
         const mb = (bytes / 1048576).toFixed(1).replace('.', ',');
         const titulo = clave === 'completo' ? 'Libro con todos los esquemas' : `Libro de esquemas del ${nombre.toLowerCase()}`;
         return [
-            `${sp}    <div class="t-ejercicio t-libro">`,
+            `${sp}    <div class="t-ejercicio t-libro${i % 2 ? ' t-libro-claro' : ''}">`,
             `${sp}        <span class="t-rotulo">${nombre}</span>`,
             `${sp}        <span class="t-partes">${temas} esquemas · actualizado el ${fechaEnLetra(actualizado)}</span>`,
             `${sp}        <span class="t-estado">${paginas} págs. · ${mb} MB</span>`,

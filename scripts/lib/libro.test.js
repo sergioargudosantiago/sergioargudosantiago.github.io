@@ -69,8 +69,9 @@ test('bloqueDescargas: una tarjeta por libro, en orden, con ver en línea y desc
         completo: { fichero: 'esquemas-soivre-completo.pdf', temas: 159, paginas: 703, bytes: 27886059, actualizado: '2026-10-27' },
         'ejercicio-1': { fichero: 'esquemas-soivre-ejercicio-1.pdf', temas: 55, paginas: 241, bytes: 8478950, actualizado: '2026-10-19' },
     }, '    ');
-    const tarjetas = html.match(/<div class="t-ejercicio t-libro">/g) || [];
-    assert.strictEqual(tarjetas.length, 2);
+    // Alternan verde y blanca, como la fila de ejercicios.
+    const tarjetas = html.match(/<div class="t-ejercicio t-libro[^"]*">/g) || [];
+    assert.deepStrictEqual(tarjetas, ['<div class="t-ejercicio t-libro">', '<div class="t-ejercicio t-libro t-libro-claro">']);
     assert.ok(html.indexOf('ejercicio-1.pdf') < html.indexOf('completo.pdf'), 'el completo va al final');
     assert.match(html, /<span class="t-rotulo">Ejercicio 1<\/span>/);
     assert.match(html, /<span class="t-rotulo">Todos<\/span>/);
