@@ -537,6 +537,8 @@
     // al valor. invertir = los destinos a la izquierda y las flechas llegan al origen.
     function dibujarRamas(el, op) {
         const { origen, grupos, total, invertir = false, color = '--p-flujos-exportaciones', nombreValor = 'Millones de euros', titulo = '' } = op;
+        // cifras: 'total' (por defecto) = valor de cada hijo; 'grupo' = valor y % en el grupo, y en cada hijo solo su % dentro del grupo
+        const porGrupo = op.cifras === 'grupo';
         if (!grupos.length) return sinDatos(el);
         const estrecho = el.clientWidth < 560;
         const fh = estrecho ? 32 : 26, cab = 30, hueco = 18, top = 6;
@@ -583,7 +585,7 @@
             // nombre del grupo, con icono
             const ty = g.y0 - 10;   // en la fila de cabecera, libre de cintas
             const t = S('text', { x: X(xG + nodo / 2 + 12), y: ty, 'text-anchor': ancla('start'), class: 'nombre', style: 'font-weight:700' }, svg);
-            t.textContent = `${g.nombre} · ${cuota(100 * g.valor / total)}`;
+            t.textContent = `${g.nombre} · ${cuota(100 * g.valor / total)}` + (porGrupo ? ` · ${formato(g.valor)}` : '');
             icono(svg, g.icono, invertir ? w - (xG + nodo / 2 - 10) - 18 : xG + nodo / 2 - 10, ty - 10);
         });
         // nodo de origen
@@ -594,14 +596,14 @@
         tO.textContent = origen;
         S('text', { x: atO[0], y: atO[2], 'text-anchor': atO[3] }, svg).textContent = formato(total);
         // destinos: nombre y valor
-        filas.forEach(({ hj, cy }) => {
-            const xt = X(xC + 14);
+        filas.forEach(({ g, hj, cy }) => {
+            const xt = X(xC + 14), cifra = porGrupo ? cuota(100 * hj.valor / g.valor) : null;
             if (estrecho) {
                 S('text', { x: xt, y: cy - 2, 'text-anchor': ancla('start'), class: 'nombre', style: hj.resto ? `fill:${v('--c-tenue')}` : '' }, svg).textContent = hj.nombre;
-                S('text', { x: xt, y: cy + 11, 'text-anchor': ancla('start') }, svg).textContent = `${formato(hj.valor)} · ${cuota(hj.cuota)}`;
+                S('text', { x: xt, y: cy + 11, 'text-anchor': ancla('start') }, svg).textContent = cifra || `${formato(hj.valor)} · ${cuota(hj.cuota)}`;
             } else {
                 S('text', { x: xt, y: cy + 4, 'text-anchor': ancla('start'), class: 'nombre', style: hj.resto ? `fill:${v('--c-tenue')}` : '' }, svg).textContent = hj.nombre;
-                S('text', { x: X(w - 2), y: cy + 4, 'text-anchor': ancla('end') }, svg).textContent = formato(hj.valor);
+                S('text', { x: X(w - 2), y: cy + 4, 'text-anchor': ancla('end') }, svg).textContent = cifra || formato(hj.valor);
             }
         });
         zonas(svg, filas.map(({ cy }) => ({ x: invertir ? 0 : xG, y: cy - fh / 2, width: w - xG, height: fh })),
@@ -754,7 +756,8 @@
         if (!c) return;
         const { svg, w } = c;
         const pw = w / cols, pad = 8, cab = 18;
-        const todos = paneles.flatMap(p => p.valores).concat(referencia ? referencia.valores : []).filter(t => t != null);
+        // cada panel puede traer su propia referencia (p.referencia), si no se usa la común
+        const todos = paneles.flatMap(p => p.valores.concat(p.referencia ? p.referencia.valores : [])).concat(referencia ? referencia.valores : []).filter(t => t != null);
         const lo = Math.min(base, ...todos), hi = Math.max(base, ...todos);
         paneles.forEach((p, k) => {
             const ox = (k % cols) * pw, oy = Math.floor(k / cols) * ph;
@@ -767,14 +770,15 @@
             S('text', { x: ox + pw - pad, y: oy + 13, 'text-anchor': 'end', class: p.destacar ? 'valor' : '', style: `fill:${v(p.color)}` }, svg).textContent = formato(ult);
             S('line', { x1: X(0), x2: X(x.length - 1), y1: Y(base), y2: Y(base), stroke: v('--c-tenue'), 'stroke-dasharray': '2 3' }, svg);
             const linea = (vals, color, ancho) => S('polyline', { points: vals.map((t, i) => t == null ? '' : `${X(i)},${Y(t)}`).join(' ').trim(), fill: 'none', stroke: v(color), 'stroke-width': ancho, 'stroke-linejoin': 'round' }, svg);
-            if (referencia) linea(referencia.valores, referencia.color, 1.2);
+            const ref = p.referencia || referencia;
+            if (ref) linea(ref.valores, ref.color, 1.2);
             linea(p.valores, p.color, p.destacar ? 2.6 : 1.8);
         });
         const caja = k => ({ x: (k % cols) * pw, y: Math.floor(k / cols) * ph, width: pw, height: ph });
         zonas(svg, paneles.map((_, k) => caja(k)),
             k => `${paneles[k].nombre}: ` + paneles[k].tip.map(([a, b]) => `${a} ${b}`).join(', '),
             k => `<div class="cab">${paneles[k].nombre}</div>` + paneles[k].tip.map(([a, b]) => filaTip(a, '', b)).join('') +
-                (referencia ? `<div class="nota">Línea fina: ${referencia.nombre}. Base ${base}</div>` : ''));
+                ((paneles[k].referencia || referencia) ? `<div class="nota">Línea fina: ${(paneles[k].referencia || referencia).nombre}. Base ${base}</div>` : ''));
         tablaAccesible(el, ['', ...paneles[0].tip.map(([a]) => a)], paneles.map(p => [p.nombre, ...p.tip.map(([, b]) => b)]));
     }
 

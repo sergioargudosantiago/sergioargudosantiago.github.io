@@ -668,6 +668,13 @@ html.dark .c-franja { background: #283224; border-top: 2px solid var(--c-oro); }
     --p-paises-canada: #7C4A2D;
     --p-paises-irlanda: #15803D;
     --p-paises-belgica: #8A6D00;
+    --p-paises-hong-kong: #DB2777;
+    --p-paises-asean: #0E7490;
+    --p-paises-resto-asia: #4338CA;
+    --p-paises-resto-europa: #475569;
+    --p-paises-america-latina: #4D7C0F;
+    --p-paises-africa: #B45309;
+    --p-paises-oriente-medio: #7E22CE;
     --p-paises-resto: #8c9387;
     --p-balanza-bienes: #9076be;
     --p-balanza-turismo: #d07a6d;
@@ -705,6 +712,13 @@ html.dark {
     --p-paises-canada: #C08457;
     --p-paises-irlanda: #4CC777;
     --p-paises-belgica: #D4B13A;
+    --p-paises-hong-kong: #F472B6;
+    --p-paises-asean: #22B5CF;
+    --p-paises-resto-asia: #8B93F8;
+    --p-paises-resto-europa: #94A3B8;
+    --p-paises-america-latina: #8CC63F;
+    --p-paises-africa: #E59B2E;
+    --p-paises-oriente-medio: #C084FC;
     --p-paises-resto: #8e9589;
     --p-balanza-bienes: #9076be;
     --p-balanza-turismo: #cd776a;
