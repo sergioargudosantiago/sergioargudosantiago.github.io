@@ -16,6 +16,7 @@
     "fichas:pdf": "node scripts/fichas-pdf.js",
     "esquemas": "node scripts/generar-esquemas.js",
     "esquemas:pdf": "node scripts/esquemas-pdf.js",
+    "esquemas:libro": "node scripts/esquemas-libro.js",
     "paleta": "node scripts/generar-paleta.js",
     "capturas": "node scripts/capturar-graficos.js",
     "balanza": "node scripts/update_balanza_data.js && npm run fichas && npm run novedades",
