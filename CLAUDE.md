@@ -43,7 +43,7 @@ Todo el contenido, la interfaz y los commits están en **español**.
   versionado salvo lo que excluye `_config.yml` (scripts, código fuente, material de
   trabajo, `.md`). **Al añadir un fichero que no deba poder descargarse desde la web,
   añádelo a esa lista.** Ojo: el repositorio en sí es público en GitHub igualmente.
-- Dominio: **`sergioargudo.es`**. Correo: `contacto@sergioargudo.es`.
+- Dominio: **`sergioargudo.es`**. Correo: `sergioargudoweb@gmail.com`.
   `scripts/cambiar-dominio.js --aplicar` cambia las URL en todo el repo de una pasada
   (canonical, og:url, sitemap, robots, feed, CNAME).
 
