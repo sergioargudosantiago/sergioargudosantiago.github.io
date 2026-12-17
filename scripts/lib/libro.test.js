@@ -64,15 +64,20 @@ test('piezasLibro solo incluye temas con fecha y omite partes vacías', () => {
     assert.deepStrictEqual(partes[0].temas, [47]);
 });
 
-test('bloqueDescargas enlaza los libros en orden con páginas y MB', () => {
+test('bloqueDescargas: una tarjeta por libro, en orden, con ver en línea y descargar', () => {
     const html = bloqueDescargas({
-        completo: { fichero: 'esquemas-soivre-completo.pdf', paginas: 701, bytes: 27782732 },
-        'ejercicio-1': { fichero: 'esquemas-soivre-ejercicio-1.pdf', paginas: 239, bytes: 8478950 },
+        completo: { fichero: 'esquemas-soivre-completo.pdf', temas: 159, paginas: 703, bytes: 27886059, actualizado: '2026-10-27' },
+        'ejercicio-1': { fichero: 'esquemas-soivre-ejercicio-1.pdf', temas: 55, paginas: 241, bytes: 8478950, actualizado: '2026-10-19' },
     }, '    ');
-    assert.match(html, /href="public\/temas\/libro\/esquemas-soivre-ejercicio-1\.pdf"/);
-    assert.match(html, />Ejercicio 1 · 239 págs\. · 8,1 MB</);
-    assert.match(html, />Todos · 701 págs\. · 26,5 MB</);
-    assert.match(html, /data-goatcounter-click="descarga: public\/temas\/libro\/esquemas-soivre-completo\.pdf"/);
+    const tarjetas = html.match(/<div class="t-ejercicio t-libro">/g) || [];
+    assert.strictEqual(tarjetas.length, 2);
     assert.ok(html.indexOf('ejercicio-1.pdf') < html.indexOf('completo.pdf'), 'el completo va al final');
+    assert.match(html, /<span class="t-rotulo">Ejercicio 1<\/span>/);
+    assert.match(html, /<span class="t-rotulo">Todos<\/span>/);
+    assert.match(html, /55 esquemas · actualizado el 19 de octubre de 2026/);
+    assert.match(html, /<span class="t-estado">241 págs\. · 8,1 MB<\/span>/);
+    // Ver en línea: abre el PDF en otra pestaña, sin forzar la descarga.
+    assert.match(html, /<a class="t-libro-ver" href="public\/temas\/libro\/esquemas-soivre-ejercicio-1\.pdf" target="_blank" rel="noopener" data-goatcounter-click="libro: public\/temas\/libro\/esquemas-soivre-ejercicio-1\.pdf"/);
+    assert.match(html, /<a class="t-libro-pdf" href="public\/temas\/libro\/esquemas-soivre-completo\.pdf" download data-goatcounter-click="descarga: public\/temas\/libro\/esquemas-soivre-completo\.pdf"/);
     assert.ok(html.split('\n').every(l => l === '' || l.startsWith('    ')), 'respeta la sangría');
 });

@@ -63,23 +63,37 @@ function piezasLibro(ejercicios, programa, fechas) {
     return partes;
 }
 
-// Bloque de descargas de esquemas.html (entre <!-- libro:inicio --> y
-// <!-- libro:fin -->), desde public/temas/libro/libros.json. `sp`: sangría.
+// Bloque de libros de esquemas.html (entre <!-- libro:inicio --> y <!-- libro:fin -->),
+// desde public/temas/libro/libros.json: una tarjeta por libro, con el aspecto de las
+// de los ejercicios, para verlo en otra pestaña o descargarlo. `sp`: sangría.
 const ORDEN = [['ejercicio-1', 'Ejercicio 1'], ['ejercicio-3', 'Ejercicio 3'], ['ejercicio-5', 'Ejercicio 5'], ['completo', 'Todos']];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fechaEnLetra = (iso) => { const [a, m, d] = iso.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
+
 function bloqueDescargas(libros, sp) {
-    const enlaces = ORDEN.filter(([clave]) => libros[clave]).map(([clave, nombre]) => {
-        const { fichero, paginas, bytes } = libros[clave];
+    const tarjetas = ORDEN.filter(([clave]) => libros[clave]).map(([clave, nombre]) => {
+        const { fichero, temas, paginas, bytes, actualizado } = libros[clave];
         const ruta = `public/temas/libro/${fichero}`;
         const mb = (bytes / 1048576).toFixed(1).replace('.', ',');
-        const titulo = clave === 'completo' ? 'Libro con todos los esquemas en PDF' : `Libro de esquemas del ${nombre.toLowerCase()} en PDF`;
-        return `${sp}    <a class="t-descarga" href="${ruta}" download data-goatcounter-click="descarga: ${ruta}" data-goatcounter-title="${titulo}">${nombre} · ${paginas} págs. · ${mb} MB</a>`;
+        const titulo = clave === 'completo' ? 'Libro con todos los esquemas' : `Libro de esquemas del ${nombre.toLowerCase()}`;
+        return [
+            `${sp}    <div class="t-ejercicio t-libro">`,
+            `${sp}        <span class="t-rotulo">${nombre}</span>`,
+            `${sp}        <span class="t-partes">${temas} esquemas · actualizado el ${fechaEnLetra(actualizado)}</span>`,
+            `${sp}        <span class="t-estado">${paginas} págs. · ${mb} MB</span>`,
+            `${sp}        <span class="t-libro-acciones">`,
+            `${sp}            <a class="t-libro-ver" href="${ruta}" target="_blank" rel="noopener" data-goatcounter-click="libro: ${ruta}" data-goatcounter-title="${titulo}, en línea">Ver en línea</a>`,
+            `${sp}            <a class="t-libro-pdf" href="${ruta}" download data-goatcounter-click="descarga: ${ruta}" data-goatcounter-title="${titulo}, en PDF">Descargar</a>`,
+            `${sp}        </span>`,
+            `${sp}    </div>`,
+        ].join('\n');
     });
     return [
         `${sp}<h2 class="t-subtitulo">Todos los esquemas en un PDF</h2>`,
         `${sp}<p class="t-libro-txt">Un libro por ejercicio, o los tres juntos, con índice y marcadores. Cada tema empieza en página impar, para imprimirlo a doble cara.</p>`,
-        `${sp}<div class="t-libros">`,
-        ...enlaces,
-        `${sp}</div>`,
+        `${sp}<section class="t-ejercicios" aria-label="Libros de esquemas en PDF">`,
+        ...tarjetas,
+        `${sp}</section>`,
     ].join('\n');
 }
 

@@ -76,7 +76,15 @@
         .t-indice-ej a { text-decoration: underline; text-underline-offset: 0.18em; }
         .t-subtitulo { font-family: var(--f-titular); font-weight: 600; font-size: 1.35rem; margin: 1rem 0 0; }
         .t-libro-txt { margin: 0.35rem 0 0.75rem; max-width: 62ch; color: var(--c-tenue); font-size: 0.95rem; }
-        .t-libros { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 1rem; }
+        /* Libros en PDF: tarjetas como las de los ejercicios, con dos acciones dentro */
+        .t-libro { cursor: default; }
+        .t-libro-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.2rem; }
+        .c-pagina .t-libro-ver, .c-pagina .t-libro-pdf { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; font-family: var(--f-cifras); font-size: 0.85rem; font-weight: 600; text-decoration: none; border: 1px solid var(--c-oro-texto); transition: transform 0.1s, box-shadow 0.1s; }
+        .c-pagina .t-libro-ver { background: var(--c-oro-texto); color: var(--c-barra); box-shadow: 3px 3px 0 var(--c-oro); }
+        .c-pagina .t-libro-ver:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--c-oro); }
+        .c-pagina .t-libro-pdf { background: transparent; color: var(--c-barra-activo); border-color: var(--c-barra-texto); }
+        .c-pagina .t-libro-pdf:hover { background: var(--c-barra-activo); color: var(--c-barra); }
+        .t-libro-ver:focus-visible, .t-libro-pdf:focus-visible { outline: 3px solid var(--c-foco); outline-offset: 3px; }
         .t-rotulo { font-family: var(--f-marca); font-weight: 800; font-size: 1.05rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-barra-activo); }
         .t-partes { line-height: 1.5; }
         .t-estado { font-family: var(--f-cifras); font-size: 0.85rem; color: var(--c-oro-texto); }
@@ -230,12 +238,44 @@
             <!-- libro:inicio -->
             <h2 class="t-subtitulo">Todos los esquemas en un PDF</h2>
             <p class="t-libro-txt">Un libro por ejercicio, o los tres juntos, con índice y marcadores. Cada tema empieza en página impar, para imprimirlo a doble cara.</p>
-            <div class="t-libros">
-                <a class="t-descarga" href="public/temas/libro/esquemas-soivre-ejercicio-1.pdf" download data-goatcounter-click="descarga: public/temas/libro/esquemas-soivre-ejercicio-1.pdf" data-goatcounter-title="Libro de esquemas del ejercicio 1 en PDF">Ejercicio 1 · 241 págs. · 8,1 MB</a>
-                <a class="t-descarga" href="public/temas/libro/esquemas-soivre-ejercicio-3.pdf" download data-goatcounter-click="descarga: public/temas/libro/esquemas-soivre-ejercicio-3.pdf" data-goatcounter-title="Libro de esquemas del ejercicio 3 en PDF">Ejercicio 3 · 265 págs. · 8,8 MB</a>
-                <a class="t-descarga" href="public/temas/libro/esquemas-soivre-ejercicio-5.pdf" download data-goatcounter-click="descarga: public/temas/libro/esquemas-soivre-ejercicio-5.pdf" data-goatcounter-title="Libro de esquemas del ejercicio 5 en PDF">Ejercicio 5 · 201 págs. · 7,6 MB</a>
-                <a class="t-descarga" href="public/temas/libro/esquemas-soivre-completo.pdf" download data-goatcounter-click="descarga: public/temas/libro/esquemas-soivre-completo.pdf" data-goatcounter-title="Libro con todos los esquemas en PDF">Todos · 703 págs. · 26,6 MB</a>
-            </div>
+            <section class="t-ejercicios" aria-label="Libros de esquemas en PDF">
+                <div class="t-ejercicio t-libro">
+                    <span class="t-rotulo">Ejercicio 1</span>
+                    <span class="t-partes">55 esquemas · actualizado el 19 de octubre de 2026</span>
+                    <span class="t-estado">241 págs. · 8,1 MB</span>
+                    <span class="t-libro-acciones">
+                        <a class="t-libro-ver" href="public/temas/libro/esquemas-soivre-ejercicio-1.pdf" target="_blank" rel="noopener" data-goatcounter-click="libro: public/temas/libro/esquemas-soivre-ejercicio-1.pdf" data-goatcounter-title="Libro de esquemas del ejercicio 1, en línea">Ver en línea</a>
+                        <a class="t-libro-pdf" href="public/temas/libro/esquemas-soivre-ejercicio-1.pdf" download data-goatcounter-click="descarga: public/temas/libro/esquemas-soivre-ejercicio-1.pdf" data-goatcounter-title="Libro de esquemas del ejercicio 1, en PDF">Descargar</a>
+                    </span>
+                </div>
+                <div class="t-ejercicio t-libro">
+                    <span class="t-rotulo">Ejercicio 3</span>
+                    <span class="t-partes">58 esquemas · actualizado el 21 de octubre de 2026</span>
+                    <span class="t-estado">265 págs. · 8,8 MB</span>
+                    <span class="t-libro-acciones">
+                        <a class="t-libro-ver" href="public/temas/libro/esquemas-soivre-ejercicio-3.pdf" target="_blank" rel="noopener" data-goatcounter-click="libro: public/temas/libro/esquemas-soivre-ejercicio-3.pdf" data-goatcounter-title="Libro de esquemas del ejercicio 3, en línea">Ver en línea</a>
+                        <a class="t-libro-pdf" href="public/temas/libro/esquemas-soivre-ejercicio-3.pdf" download data-goatcounter-click="descarga: public/temas/libro/esquemas-soivre-ejercicio-3.pdf" data-goatcounter-title="Libro de esquemas del ejercicio 3, en PDF">Descargar</a>
+                    </span>
+                </div>
+                <div class="t-ejercicio t-libro">
+                    <span class="t-rotulo">Ejercicio 5</span>
+                    <span class="t-partes">46 esquemas · actualizado el 27 de octubre de 2026</span>
+                    <span class="t-estado">201 págs. · 7,6 MB</span>
+                    <span class="t-libro-acciones">
+                        <a class="t-libro-ver" href="public/temas/libro/esquemas-soivre-ejercicio-5.pdf" target="_blank" rel="noopener" data-goatcounter-click="libro: public/temas/libro/esquemas-soivre-ejercicio-5.pdf" data-goatcounter-title="Libro de esquemas del ejercicio 5, en línea">Ver en línea</a>
+                        <a class="t-libro-pdf" href="public/temas/libro/esquemas-soivre-ejercicio-5.pdf" download data-goatcounter-click="descarga: public/temas/libro/esquemas-soivre-ejercicio-5.pdf" data-goatcounter-title="Libro de esquemas del ejercicio 5, en PDF">Descargar</a>
+                    </span>
+                </div>
+                <div class="t-ejercicio t-libro">
+                    <span class="t-rotulo">Todos</span>
+                    <span class="t-partes">159 esquemas · actualizado el 27 de octubre de 2026</span>
+                    <span class="t-estado">703 págs. · 26,6 MB</span>
+                    <span class="t-libro-acciones">
+                        <a class="t-libro-ver" href="public/temas/libro/esquemas-soivre-completo.pdf" target="_blank" rel="noopener" data-goatcounter-click="libro: public/temas/libro/esquemas-soivre-completo.pdf" data-goatcounter-title="Libro con todos los esquemas, en línea">Ver en línea</a>
+                        <a class="t-libro-pdf" href="public/temas/libro/esquemas-soivre-completo.pdf" download data-goatcounter-click="descarga: public/temas/libro/esquemas-soivre-completo.pdf" data-goatcounter-title="Libro con todos los esquemas, en PDF">Descargar</a>
+                    </span>
+                </div>
+            </section>
             <!-- libro:fin -->
 
             <h2 class="t-subtitulo">Fichas de datos</h2>
