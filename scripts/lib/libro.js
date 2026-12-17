@@ -27,10 +27,24 @@ function prefijarIds(html, prefijo) {
         .replace(/\bhref="#([^"]+)"/g, (_, id) => `href="#${prefijo}-${id}"`);
 }
 
-// Las figuras van junto al HTML de cada tema: en el libro, ruta absoluta.
-function resolverRutas(html, baseUrl) {
-    return html.replace(/\bsrc="([^"]+)"/g, (todo, src) =>
-        /^(?:[a-z]+:|\/)/i.test(src) ? todo : `src="${baseUrl}${src}"`);
+// Las figuras van junto al HTML de cada tema. En el libro, la imagen se carga del
+// disco (`baseSrc`) y el enlace que la envuelve apunta a la web (`baseHref`): una
+// ruta local en el PDF publicado no abriría nada y enseñaría las carpetas del autor.
+function resolverRutas(html, baseSrc, baseHref) {
+    const absoluta = /^(?:[a-z]+:|\/|#)/i;
+    return html
+        .replace(/\bsrc="([^"]+)"/g, (todo, src) => absoluta.test(src) ? todo : `src="${baseSrc}${src}"`)
+        .replace(/\bhref="([^"]+)"/g, (todo, href) => absoluta.test(href) ? todo : `href="${baseHref}${href}"`);
+}
+
+// Los marcadores del PDF salen del texto de los encabezados, y el número y el título
+// van en elementos contiguos: quedaban «01INTRODUCCIÓN». Chromium descarta un espacio
+// normal entre elementos flex, así que va un espacio duro al principio del título
+// (en la página, unos 3 px más de sangría).
+function espaciarRotulos(html) {
+    return html
+        .replace(/(<span class="n">[^<]*<\/span><span class="t">)/g, '$1&nbsp;')
+        .replace(/(<h\d class="sub"[^>]*><span>[^<]*<\/span>)/g, '$1&nbsp;');
 }
 
 // Las partes del programa de cada ejercicio con los temas que entran en el libro:
@@ -69,4 +83,4 @@ function bloqueDescargas(libros, sp) {
     ].join('\n');
 }
 
-module.exports = { maquetar, prefijarIds, resolverRutas, piezasLibro, bloqueDescargas };
+module.exports = { maquetar, prefijarIds, resolverRutas, piezasLibro, bloqueDescargas, espaciarRotulos };

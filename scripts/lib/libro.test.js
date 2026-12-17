@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
-const { maquetar, prefijarIds, resolverRutas, piezasLibro, bloqueDescargas } = require('./libro');
+const { maquetar, prefijarIds, resolverRutas, piezasLibro, bloqueDescargas, espaciarRotulos } = require('./libro');
 const PROGRAMA = require(path.join(__dirname, '..', '..', 'temas', 'programa.json'));
 
 test('maquetar mete blancas para que cada pieza impar empiece en página impar', () => {
@@ -36,8 +36,24 @@ test('prefijarIds da a cada tema sus propios id y enlaces internos', () => {
 });
 
 test('resolverRutas solo cambia las rutas relativas', () => {
-    const html = resolverRutas('<img src="tema-39-organigrama.png"><img src="https://x/y.png">', 'file:///C:/w/public/temas/ejercicio-3/');
+    const html = resolverRutas('<img src="tema-39-organigrama.png"><img src="https://x/y.png">', 'file:///C:/w/public/temas/ejercicio-3/', 'https://sergioargudo.es/public/temas/ejercicio-3/');
     assert.strictEqual(html, '<img src="file:///C:/w/public/temas/ejercicio-3/tema-39-organigrama.png"><img src="https://x/y.png">');
+});
+
+test('resolverRutas lleva los enlaces relativos (figuras) a la web, nunca a una ruta local', () => {
+    const html = resolverRutas('<a href="tema-39-organigrama.png"><img src="tema-39-organigrama.png"></a><a href="#e3t39-apartado-1">x</a><a href="https://a.es/">y</a>',
+        'file:///C:/w/public/temas/ejercicio-3/', 'https://sergioargudo.es/public/temas/ejercicio-3/');
+    assert.match(html, /<a href="https:\/\/sergioargudo\.es\/public\/temas\/ejercicio-3\/tema-39-organigrama\.png">/);
+    assert.match(html, /href="#e3t39-apartado-1"/);
+    assert.match(html, /href="https:\/\/a\.es\/"/);
+    assert.doesNotMatch(html, /href="file:/);
+});
+
+test('espaciarRotulos separa el número del título para que los marcadores no salgan pegados', () => {
+    const html = espaciarRotulos('<h3 class="sec" id="x"><span class="n">01</span><span class="t">INTRODUCCIÓN</span></h3><h4 class="sub"><span>2.1</span>Evolución</h4>');
+    // Espacio duro: Chromium descarta el normal entre elementos flex al hacer los marcadores.
+    assert.match(html, /<span class="n">01<\/span><span class="t">&nbsp;INTRODUCCIÓN/);
+    assert.match(html, /<span>2\.1<\/span>&nbsp;Evolución/);
 });
 
 test('piezasLibro solo incluye temas con fecha y omite partes vacías', () => {

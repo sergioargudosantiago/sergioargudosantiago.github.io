@@ -25,7 +25,8 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { escapeHTML } = require('./lib/markdown');
 const { sinPuntoFinal } = require('./lib/enunciado');
-const { maquetar, prefijarIds, resolverRutas, piezasLibro, bloqueDescargas } = require('./lib/libro');
+const { maquetar, prefijarIds, resolverRutas, piezasLibro, bloqueDescargas, espaciarRotulos } = require('./lib/libro');
+const { SITIO } = require('./lib/sitemap');
 const { analizar, htmlCuerpo, ESTILOS, leerPrograma, fechaEnLetra, dosCifras, cadenaCSS, recortar, hojaTema } = require('./generar-esquemas');
 
 let chromium;
@@ -104,8 +105,8 @@ const CSS_LIBRO = `
 .indice-libro h1 { font-family: Orbitron, sans-serif; font-weight: 800; font-size: 22px; letter-spacing: .12em; color: #3B4533; margin: 0 0 8mm; }
 .indice-libro .ej { font-family: Orbitron, sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .14em; color: #FFFFFF; background: #3B4533; padding: 5px 10px; margin: 7mm 0 3mm; break-after: avoid; }
 .indice-libro .ej:first-of-type { margin-top: 0; }
-.indice-libro h2 { font-family: Newsreader, Georgia, serif; font-weight: 600; font-size: 16px; margin: 5mm 0 2mm; padding-bottom: 3px; border-bottom: 2px solid #3B4533; break-after: avoid; }
-.indice-libro h2 .l { font-family: Orbitron, sans-serif; font-size: 12px; color: #A8862F; margin-right: 6px; }
+.indice-libro .parte { font-family: Newsreader, Georgia, serif; font-weight: 600; font-size: 16px; margin: 5mm 0 2mm; padding-bottom: 3px; border-bottom: 2px solid #3B4533; break-after: avoid; }
+.indice-libro .parte .l { font-family: Orbitron, sans-serif; font-size: 12px; color: #A8862F; margin-right: 6px; }
 .indice-libro .fila { display: flex; align-items: baseline; gap: 6px; text-decoration: none; color: #1F2A1D; font-size: 11px; line-height: 1.35; padding: 2px 0; break-inside: avoid; }
 .indice-libro .fila .n { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #3B4533; min-width: 22px; }
 .indice-libro .fila .t { flex: 0 1 auto; }
@@ -114,8 +115,10 @@ const CSS_LIBRO = `
 
 /* Portadilla de cada parte */
 .portadilla { height: 266mm; display: flex; flex-direction: column; justify-content: center; gap: 8mm; }
+/* El rótulo va dentro del h1 para que el marcador del PDF diga ejercicio y parte. */
+.portadilla h1 { display: flex; flex-direction: column; gap: 8mm; margin: 0; font-weight: normal; }
 .portadilla .rotulo { font-family: Orbitron, sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .18em; color: #3B4533; }
-.portadilla h1 { font-family: Newsreader, Georgia, serif; font-weight: 600; font-size: 38px; line-height: 1.1; margin: 0; padding-left: 6mm; border-left: 6px solid #E0C46B; text-wrap: balance; }
+.portadilla .tit { font-family: Newsreader, Georgia, serif; font-weight: 600; font-size: 38px; line-height: 1.1; padding-left: 6mm; border-left: 6px solid #E0C46B; text-wrap: balance; }
 .portadilla ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 10mm; font-size: 11px; line-height: 1.45; }
 .portadilla li { break-inside: avoid; margin-bottom: 2px; }
 .portadilla li b { font-family: 'IBM Plex Mono', monospace; color: #3B4533; margin-right: 6px; }
@@ -147,8 +150,8 @@ function temaHtml(oficial, fechas, ej, n) {
         .replace(/<h3\b/g, '<h4').replace(/<\/h3>/g, '</h4>')
         .replace(/<h2\b/g, '<h3').replace(/<\/h2>/g, '</h3>')
         .replace(/<h1 class="/g, '<h2 class="t1 ').replace(/<h1>/g, '<h2 class="t1">').replace(/<\/h1>/g, '</h2>');
-    hoja = prefijarIds(hoja, `e${ej}t${nn}`);
-    hoja = resolverRutas(hoja, pathToFileURL(path.join(RAIZ, 'public', 'temas', `ejercicio-${ej}`)).href + '/');
+    hoja = espaciarRotulos(prefijarIds(hoja, `e${ej}t${nn}`));
+    hoja = resolverRutas(hoja, pathToFileURL(path.join(RAIZ, 'public', 'temas', `ejercicio-${ej}`)).href + '/', `${SITIO}/public/temas/ejercicio-${ej}/`);
     const nombrePagina = `tema-${ej}-${nn}`;
     const pie = cadenaCSS(`Esquema · ${recortar(`Tema ${n}. ${sinPuntoFinal(enunciado.titulo)}`, 88)}`);
     const css = `@page ${nombrePagina}:right { @bottom-left { content: "${pie}"; ${PIE_TEMA} } }
@@ -194,7 +197,8 @@ function indiceHtml(libro, partes, oficial, paginas) {
             html += `  <div class="ej">EJERCICIO ${ejercicio}</div>\n`;
             ejActual = ejercicio;
         }
-        html += `  <h2><span class="l">${parte.letra}</span>${escapeHTML(parte.titulo)}</h2>\n`;
+        // div y no h2: las partes ya tienen su marcador en la portadilla.
+        html += `  <div class="parte"><span class="l">${parte.letra}</span>${escapeHTML(parte.titulo)}</div>\n`;
         for (const n of temas) {
             const clave = `e${ejercicio}t${dosCifras(n)}`;
             const pg = paginas ? paginas[clave] : '000';
@@ -207,8 +211,7 @@ function indiceHtml(libro, partes, oficial, paginas) {
 function portadillaHtml({ ejercicio, parte, temas }, oficial) {
     const lista = temas.map(n => `<li><b>${n}</b>${escapeHTML(sinPuntoFinal(oficial.enunciados[ejercicio][n].titulo))}</li>`).join('');
     return `<section class="pieza portadilla">
-  <div class="rotulo">EJERCICIO ${ejercicio} · PARTE ${parte.letra}</div>
-  <h1>${escapeHTML(parte.titulo)}</h1>
+  <h1><span class="rotulo">EJERCICIO ${ejercicio} · PARTE ${parte.letra}&nbsp;</span><span class="tit">${escapeHTML(parte.titulo)}</span></h1>
   <ol>${lista}</ol>
 </section>`;
 }
