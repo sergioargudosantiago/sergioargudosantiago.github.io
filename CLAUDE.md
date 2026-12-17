@@ -60,7 +60,8 @@ Todo el contenido, la interfaz y los commits están en **español**.
 | `articulos/` | Artículos: los `.md` son la fuente; los `.html` se generan |
 | `temas/ejercicio-N/tema-NN.md` | Esquemas en Markdown: la fuente de `public/temas/` |
 | `temas/actualizado.json`, `temas/programa.json` | Fecha de cada esquema rehecho y enunciados oficiales del BOE |
-| `public/temas/ejercicio-N/` | Esquemas publicados (HTML y PDF) y los Word/PDF antiguos que quedan |
+| `public/temas/ejercicio-N/` | Esquemas publicados (HTML y PDF) |
+| `public/temas/libro/` | Libros de esquemas en PDF (uno por ejercicio y el completo) y `libros.json`, que escribe `npm run esquemas:libro` |
 | `public/fichas/` | Fichas por tema (HTML y PDF) |
 | `scripts/` | Generadores y pipelines (Node) |
 | `balanza/` | CSV del BdE y comprobaciones cruzadas (material de trabajo) |
@@ -137,8 +138,15 @@ Viven solo en la máquina local; una sesión en la nube no los tiene.
   repositorio privado, `npm run esquemas -- --publicar && npm run esquemas:pdf --
   --publicar`, restaurar con `git checkout` los HTML/PDF de otros temas que solo cambian
   de fin de línea, borrar de `public/temas/ejercicio-N/` su `ESQUEMA TEMA N.docx` y su
-  `TEMA N. ….pdf`, y actualizar las cifras de las tarjetas de `esquemas.html` y de la
-  portada, y apuntar la novedad (ver Novedades).
+  `TEMA N. ….pdf`, actualizar las cifras de las tarjetas de `esquemas.html` y de la
+  portada, rehacer los libros con `npm run esquemas:libro` (unos 6 minutos; escribe
+  también sus enlaces en `esquemas.html`) y apuntar la novedad (ver Novedades).
+- **Libros de esquemas** (`scripts/esquemas-libro.js`, diseño en
+  `docs/superpowers/specs/2026-12-17-libro-esquemas-design.md`): portada, nota, índice,
+  portadilla por parte y los esquemas, a doble cara (cada pieza en página impar, margen
+  interior de 20 mm). `-- 3` hace solo un libro y `--previa` escribe en `review/libro/`.
+  Comprueba que el PDF tiene las páginas calculadas: si no, no lo escribe y deja el PDF
+  y el HTML en `review/libro/*.descartado.*`.
 - **Auditoría de temas**: `npm run temas:revisar` extrae texto de los PDF antiguos y
   lanza `scripts/auditar-temas.js`; la salida va a `review/`.
 - Servir en local: `python -m http.server 8000`. Para PDF y capturas hace falta
@@ -174,10 +182,9 @@ Viven solo en la máquina local; una sesión en la nube no los tiene.
 
 ## Estado (16 de octubre de 2026)
 
-- **Esquemas**: 159 en total. Formato nuevo (en línea y PDF, con fecha): ejercicio 1
-  completo (55) y ejercicio 3 salvo los temas 47 a 53 (51 de 58). El ejercicio 5 (46) y
-  los temas 47 a 53 del ejercicio 3 siguen con Word y PDF antiguos y el listado dice
-  «En actualización».
+- **Esquemas**: los 159 en formato nuevo (en línea y PDF, con fecha) desde el 17 de
+  diciembre. Ya no queda ningún Word ni PDF antiguo. Libros en PDF por ejercicio y
+  completo en `public/temas/libro/`.
 - **Artículos**: ninguno publicado todavía; el de los 5 gráficos sale el martes 20 de
   octubre (hoy en `estado: proximamente`).
 - **SEO**: la rama `claude/seo-indexar-esquemas` (esquemas y fichas indexables, sitemap

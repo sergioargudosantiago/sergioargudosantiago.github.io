@@ -49,4 +49,24 @@ function piezasLibro(ejercicios, programa, fechas) {
     return partes;
 }
 
-module.exports = { maquetar, prefijarIds, resolverRutas, piezasLibro };
+// Bloque de descargas de esquemas.html (entre <!-- libro:inicio --> y
+// <!-- libro:fin -->), desde public/temas/libro/libros.json. `sp`: sangría.
+const ORDEN = [['ejercicio-1', 'Ejercicio 1'], ['ejercicio-3', 'Ejercicio 3'], ['ejercicio-5', 'Ejercicio 5'], ['completo', 'Todos']];
+function bloqueDescargas(libros, sp) {
+    const enlaces = ORDEN.filter(([clave]) => libros[clave]).map(([clave, nombre]) => {
+        const { fichero, paginas, bytes } = libros[clave];
+        const ruta = `public/temas/libro/${fichero}`;
+        const mb = (bytes / 1048576).toFixed(1).replace('.', ',');
+        const titulo = clave === 'completo' ? 'Libro con todos los esquemas en PDF' : `Libro de esquemas del ${nombre.toLowerCase()} en PDF`;
+        return `${sp}    <a class="t-descarga" href="${ruta}" download data-goatcounter-click="descarga: ${ruta}" data-goatcounter-title="${titulo}">${nombre} · ${paginas} págs. · ${mb} MB</a>`;
+    });
+    return [
+        `${sp}<h2 class="t-subtitulo">Todos los esquemas en un PDF</h2>`,
+        `${sp}<p class="t-libro-txt">Un libro por ejercicio, o los tres juntos, con índice y marcadores. Cada tema empieza en página impar, para imprimirlo a doble cara.</p>`,
+        `${sp}<div class="t-libros">`,
+        ...enlaces,
+        `${sp}</div>`,
+    ].join('\n');
+}
+
+module.exports = { maquetar, prefijarIds, resolverRutas, piezasLibro, bloqueDescargas };

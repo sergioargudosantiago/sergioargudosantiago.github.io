@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
-const { maquetar, prefijarIds, resolverRutas, piezasLibro } = require('./libro');
+const { maquetar, prefijarIds, resolverRutas, piezasLibro, bloqueDescargas } = require('./libro');
 const PROGRAMA = require(path.join(__dirname, '..', '..', 'temas', 'programa.json'));
 
 test('maquetar mete blancas para que cada pieza impar empiece en página impar', () => {
@@ -46,4 +46,17 @@ test('piezasLibro solo incluye temas con fecha y omite partes vacías', () => {
     assert.strictEqual(partes[0].ejercicio, 3);
     assert.strictEqual(partes[0].parte.letra, 'B');
     assert.deepStrictEqual(partes[0].temas, [47]);
+});
+
+test('bloqueDescargas enlaza los libros en orden con páginas y MB', () => {
+    const html = bloqueDescargas({
+        completo: { fichero: 'esquemas-soivre-completo.pdf', paginas: 701, bytes: 27782732 },
+        'ejercicio-1': { fichero: 'esquemas-soivre-ejercicio-1.pdf', paginas: 239, bytes: 8478950 },
+    }, '    ');
+    assert.match(html, /href="public\/temas\/libro\/esquemas-soivre-ejercicio-1\.pdf"/);
+    assert.match(html, />Ejercicio 1 · 239 págs\. · 8,1 MB</);
+    assert.match(html, />Todos · 701 págs\. · 26,5 MB</);
+    assert.match(html, /data-goatcounter-click="descarga: public\/temas\/libro\/esquemas-soivre-completo\.pdf"/);
+    assert.ok(html.indexOf('ejercicio-1.pdf') < html.indexOf('completo.pdf'), 'el completo va al final');
+    assert.ok(html.split('\n').every(l => l === '' || l.startsWith('    ')), 'respeta la sangría');
 });

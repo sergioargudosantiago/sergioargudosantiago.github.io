@@ -25,7 +25,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { escapeHTML } = require('./lib/markdown');
 const { sinPuntoFinal } = require('./lib/enunciado');
-const { maquetar, prefijarIds, resolverRutas, piezasLibro } = require('./lib/libro');
+const { maquetar, prefijarIds, resolverRutas, piezasLibro, bloqueDescargas } = require('./lib/libro');
 const { analizar, htmlCuerpo, ESTILOS, leerPrograma, fechaEnLetra, dosCifras, cadenaCSS, recortar, hojaTema } = require('./generar-esquemas');
 
 let chromium;
@@ -228,6 +228,18 @@ async function imprimir(pagina, html, opciones = {}) {
     return pagina.pdf({ preferCSSPageSize: true, printBackground: true, ...opciones });
 }
 
+// Enlaces de descarga de esquemas.html, con las páginas y el peso de cada libro.
+function actualizarDescargas(libros) {
+    const ruta = path.join(RAIZ, 'esquemas.html');
+    const original = fs.readFileSync(ruta, 'utf8');
+    const crlf = original.includes('\r\n');
+    const html = original.replace(/\r\n/g, '\n');
+    const re = /( *)<!-- libro:inicio -->[\s\S]*?<!-- libro:fin -->/;
+    if (!re.test(html)) { console.warn('  aviso: esquemas.html sin las marcas libro:inicio/fin'); return; }
+    const nuevo = html.replace(re, (_, sp) => `${sp}<!-- libro:inicio -->\n${bloqueDescargas(libros, sp)}\n${sp}<!-- libro:fin -->`);
+    fs.writeFileSync(ruta, crlf ? nuevo.replace(/\n/g, '\r\n') : nuevo);
+}
+
 async function main() {
     const oficial = leerPrograma();
     const fechas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'temas', 'actualizado.json'), 'utf8'));
@@ -291,7 +303,9 @@ async function main() {
     if (!PREVIA) {
         const ruta = path.join(SALIDA, 'libros.json');
         const previo = fs.existsSync(ruta) ? JSON.parse(fs.readFileSync(ruta, 'utf8')) : {};
-        fs.writeFileSync(ruta, JSON.stringify({ ...previo, ...resumen }, null, 2) + '\n');
+        const libros = { ...previo, ...resumen };
+        fs.writeFileSync(ruta, JSON.stringify(libros, null, 2) + '\n');
+        actualizarDescargas(libros);
     }
     console.log(`${Object.keys(resumen).length} libro(s) en ${path.relative(RAIZ, SALIDA)}/.`);
 }
